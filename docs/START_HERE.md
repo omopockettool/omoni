@@ -19,7 +19,9 @@ read this .md then let me know if you are ready for new development!
 
 ## ⚡ Critical Rules (NEVER VIOLATE)
 
-### 0. NEVER MAKE COMMITS — Only Suggest the Commit Message
+### 0. Git writes require authorization
+
+For Codex backlog sessions, follow the limited authorization in [AGENTS.md](../AGENTS.md#codex-backlog-authorization). These maintenance commits do not trigger a release. The following manual workflow applies to Claude and to sessions without Git authorization.
 **Claude NEVER runs `git commit`, `git add`, or any git write command.**
 When work is complete, only output the suggested commit message so the team can run it himself.
 

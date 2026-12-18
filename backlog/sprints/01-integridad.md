@@ -1,6 +1,8 @@
 # 01 · Integridad del alta
 
-## OM-01 | P0 | LISTA | - | Caracterizar el alta simple
+## OM-01 | P0 | REVISION | - | Caracterizar el alta simple
+
+Rama `codex/OM-01`. Cuatro pruebas añadidas. Pendientes de CI y validación de Dennis.
 
 Añadir pruebas de DefaultCreateSingleEntryUseCase en OmoniTests con SwiftDataTestContainer y repositorios reales. Sin tocar producción. Usar un grupo y relaciones válidas. Releer en un contexto nuevo del mismo contenedor.
 - Aceptación: una lista simple y un único artículo de cantidad 1, concepto recortado, fecha, importe, relaciones y estado de pago correctos. Descripción vacía e importe negativo dejan ambas tablas sin altas.
