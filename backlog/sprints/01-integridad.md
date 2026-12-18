@@ -10,7 +10,7 @@ Añadir pruebas de DefaultCreateSingleEntryUseCase en OmoniTests con SwiftDataTe
 
 ## OM-02 | P0 | REVISION | OM-01 | Guardar lista y artículo en una operación
 
-Rama [codex/OM-02](https://github.com/omopockettool/omoni/compare/develop...codex/OM-02). Guardado único y pruebas de fallo, reintento y lista vacía. Selector y pruebas del tablero correctos. Pendiente de CI y validación de Dennis.
+[PR #40](https://github.com/omopockettool/omoni/pull/40) · `codex/OM-02`. Guardado único y pruebas de fallo, reintento y lista vacía. Selector y pruebas del tablero correctos. Pendiente de CI y validación de Dennis.
 
 En ItemListRepository y su implementación, resolver referencias antes de mutar, insertar el conjunto y guardar una sola vez. Adaptar el caso de uso y DI. Conservar la creación de listas vacías intencionadas. Revisar el aislamiento del contexto para evitar revertir cambios ajenos.
 - Aceptación: OM-01 sigue pasando. Probar un fallo después de preparar la lista y antes de confirmar mediante un punto de fallo controlado con SwiftData real. Otro contexto observa cero altas y un reintento crea exactamente una. Sin eliminar datos previos.
