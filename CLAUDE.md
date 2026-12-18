@@ -36,14 +36,11 @@ let service = UserService(...)                   // Services are deleted
 onAppear { repairStateAfterPresentation() }      // view-side patching forbidden
 ```
 
-## Task completion workflow (mandatory, every task)
+## Task completion workflow
 
-1. Run tests — report results before anything else.
-2. Wait for Dennis to validate on physical device.
-3. On positive feedback:
-   - Ask: "major, minor, or fix?"
-   - Update `CHANGELOG.md` in English with the version bump.
-   - Suggest commit: `<type>: <description> [x.x.x]`
+For backlog sessions follow [backlog/operacion.md](backlog/operacion.md) and [AGENTS.md](AGENTS.md). Use the same queue as Codex. Report local checks, CI evidence and physical-device validation separately. Do not start a second task while one is awaiting review.
+
+For release work only, confirm the bump category with Dennis and follow docs/START_HERE.md and omoni-session. Backlog tasks do not trigger releases.
 
 ## Response style
 
