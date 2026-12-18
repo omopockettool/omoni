@@ -39,3 +39,7 @@ See [`.github/README.md`](.github/README.md) for the exact workflow behavior and
 - [`docs/START_HERE.md`](docs/START_HERE.md)
 - [`docs/swiftui_data_flow_guide.md`](docs/swiftui_data_flow_guide.md)
 - [`docs/SWIFTDATA_MIGRATION_GUIDE.md`](docs/SWIFTDATA_MIGRATION_GUIDE.md)
+
+## Engineering
+
+[Technical backlog and sprints](backlog/README.md) · [Daily review workflow](backlog/operacion.md)
