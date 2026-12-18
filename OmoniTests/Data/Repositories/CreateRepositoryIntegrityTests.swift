@@ -61,11 +61,8 @@ final class CreateRepositoryIntegrityTests: XCTestCase {
         do {
             _ = try await repository.createItemList(
                 description: "Compra",
-                isList: true,
                 date: Date(),
-                categoryId: UUID(),
-                paymentMethodId: nil,
-                groupId: group.id
+                references: ItemListReferences(categoryId: UUID(), paymentMethodId: nil, groupId: group.id)
             )
             XCTFail("Expected RepositoryError.notFound")
         } catch RepositoryError.notFound {

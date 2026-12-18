@@ -14,8 +14,7 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
     override func setUp() async throws {
         store = try SwiftDataTestContainer()
         useCase = DefaultCreateSingleEntryUseCase(
-            itemListRepository: store.makeItemListRepository(),
-            itemRepository: store.makeItemRepository()
+            itemListRepository: store.makeItemListRepository()
         )
         group = try store.insertGroup()
         category = try store.insertCategory(name: "Comida", group: group)
@@ -57,6 +56,65 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
         try checkEmptyStore()
     }
 
+    func testFailureBeforeSaveLeavesNoEntryAndRetrySavesExactlyOne() async throws {
+        enum InjectedFailure: Error { case beforeSave }
+        var shouldFail = true
+        let repository = DefaultItemListRepository(context: store.context) {
+            if shouldFail {
+                shouldFail = false
+                throw InjectedFailure.beforeSave
+            }
+        }
+        useCase = DefaultCreateSingleEntryUseCase(itemListRepository: repository)
+        store.context.autosaveEnabled = false
+        let unrelated = try store.insertGroup(name: "Original")
+        unrelated.name = "Unsaved"
+
+        do {
+            _ = try await create()
+            XCTFail("Expected failure before save")
+        } catch InjectedFailure.beforeSave {}
+        try checkEmptyStore()
+        XCTAssertEqual(unrelated.name, "Unsaved")
+        XCTAssertTrue(store.context.hasChanges)
+
+        try await checkPersistedEntry(isPaid: false)
+        XCTAssertEqual(unrelated.name, "Unsaved")
+        XCTAssertTrue(store.context.hasChanges)
+        let reader = ModelContext(store.container)
+        let groups = try reader.fetch(FetchDescriptor<SDGroup>())
+        XCTAssertEqual(groups.first { $0.id == unrelated.id }?.name, "Original")
+    }
+
+    func testItemizedListCanStartEmptyAndReceiveItems() async throws {
+        let createList = DefaultCreateItemListUseCase(itemListRepository: store.makeItemListRepository())
+        let list = try await createList.execute(
+            description: "Compra",
+            date: entryDate,
+            references: ItemListReferences(categoryId: nil, paymentMethodId: nil, groupId: group.id)
+        )
+        XCTAssertTrue(list.modelContext === store.context)
+        let reader = ModelContext(store.container)
+        let empty = try XCTUnwrap(reader.fetch(FetchDescriptor<SDItemList>()).first)
+        XCTAssertEqual(empty.id, list.id)
+        XCTAssertEqual(empty.isList, true)
+        XCTAssertTrue(empty.items.isEmpty)
+
+        let items = store.makeItemRepository()
+        for name in ["Pan", "Leche"] {
+            _ = try await items.createItem(
+                description: name,
+                amount: 1,
+                quantity: 1,
+                itemListId: list.id,
+                isPaid: false
+            )
+        }
+        let reopened = ModelContext(store.container)
+        let saved = try XCTUnwrap(reopened.fetch(FetchDescriptor<SDItemList>()).first)
+        XCTAssertEqual(saved.items.map(\.itemDescription).sorted(), ["Leche", "Pan"])
+    }
+
     private func create(
         description: String = "  Café\n",
         amount: Decimal = 2.50,
@@ -66,15 +124,19 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
             description: description,
             amount: amount,
             date: entryDate,
-            categoryId: category.id,
-            paymentMethodId: paymentMethod.id,
-            groupId: group.id,
+            references: ItemListReferences(
+                categoryId: category.id,
+                paymentMethodId: paymentMethod.id,
+                groupId: group.id
+            ),
             isPaid: isPaid
         )
     }
 
     private func checkPersistedEntry(isPaid: Bool) async throws {
         let created = try await create(isPaid: isPaid)
+        XCTAssertTrue(created.modelContext === store.context)
+        XCTAssertEqual(created.items.count, 1)
         let reader = ModelContext(store.container)
         let lists = try reader.fetch(FetchDescriptor<SDItemList>())
         let items = try reader.fetch(FetchDescriptor<SDItem>())

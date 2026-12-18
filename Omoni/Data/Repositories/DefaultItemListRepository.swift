@@ -4,9 +4,11 @@ import SwiftData
 @MainActor
 final class DefaultItemListRepository: ItemListRepository {
     private let context: ModelContext
+    private let beforeSingleEntrySave: () throws -> Void
 
-    init(context: ModelContext) {
+    init(context: ModelContext, beforeSingleEntrySave: @escaping () throws -> Void = {}) {
         self.context = context
+        self.beforeSingleEntrySave = beforeSingleEntrySave
     }
 
     func fetchItemLists(forGroupId groupId: UUID) async throws -> [SDItemList] {
@@ -20,51 +22,84 @@ final class DefaultItemListRepository: ItemListRepository {
 
     func createItemList(
         description: String,
-        isList: Bool,
         date: Date,
-        categoryId: UUID?,
-        paymentMethodId: UUID?,
-        groupId: UUID?
+        references: ItemListReferences
     ) async throws -> SDItemList {
-        let itemList = SDItemList(
-            itemListDescription: description,
-            isList: isList,
-            date: date
+        try saveList(description: description, date: date, references: references)
+    }
+
+    func createSingleEntry(
+        description: String,
+        amount: Decimal,
+        date: Date,
+        references: ItemListReferences,
+        isPaid: Bool
+    ) async throws -> SDItemList {
+        let item = SDItem(
+            itemDescription: description,
+            amount: Double(truncating: amount as NSDecimalNumber),
+            quantity: 1,
+            isPaid: isPaid
         )
+        return try saveList(
+            description: description,
+            date: date,
+            references: references,
+            item: item
+        )
+    }
 
-        if let groupId {
-            let targetId = groupId
+    private func saveList(
+        description: String,
+        date: Date,
+        references: ItemListReferences,
+        item: SDItem? = nil
+    ) throws -> SDItemList {
+        // Saving or rolling back this entry must not affect pending edits in the caller's context.
+        let writer = ModelContext(context.container)
+        writer.autosaveEnabled = false
+        let group = try references.groupId.map { targetId in
             let descriptor = FetchDescriptor<SDGroup>(predicate: #Predicate { $0.id == targetId })
-            guard let group = try context.fetch(descriptor).first else {
+            guard let group = try writer.fetch(descriptor).first else {
                 throw RepositoryError.notFound
             }
-            itemList.group = group
+            return group
         }
-        if let categoryId {
-            let targetId = categoryId
+        let category = try references.categoryId.map { targetId in
             let descriptor = FetchDescriptor<SDCategory>(predicate: #Predicate { $0.id == targetId })
-            guard let category = try context.fetch(descriptor).first else {
+            guard let category = try writer.fetch(descriptor).first else {
                 throw RepositoryError.notFound
             }
-            itemList.category = category
+            return category
         }
-        if let paymentMethodId {
-            let targetId = paymentMethodId
+        let paymentMethod = try references.paymentMethodId.map { targetId in
             let descriptor = FetchDescriptor<SDPaymentMethod>(predicate: #Predicate { $0.id == targetId })
-            guard let paymentMethod = try context.fetch(descriptor).first else {
+            guard let paymentMethod = try writer.fetch(descriptor).first else {
                 throw RepositoryError.notFound
             }
-            itemList.paymentMethod = paymentMethod
+            return paymentMethod
         }
 
-        context.insert(itemList)
+        let itemList = SDItemList(itemListDescription: description, isList: item == nil, date: date)
+        writer.insert(itemList)
+        itemList.group = group
+        itemList.category = category
+        itemList.paymentMethod = paymentMethod
         do {
-            try context.save()
+            if let item {
+                writer.insert(item)
+                item.itemList = itemList
+                itemList.touch()
+                try beforeSingleEntrySave()
+            }
+            try writer.save()
         } catch {
-            context.rollback()
+            writer.rollback()
             throw error
         }
-        return itemList
+
+        // Hand the saved identity back to the context used for subsequent edits.
+        return context.model(for: itemList.persistentModelID) as? SDItemList ?? itemList
     }
 
     func updateItemList(_ itemList: SDItemList) async throws {
