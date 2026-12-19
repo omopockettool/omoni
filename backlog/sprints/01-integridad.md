@@ -1,14 +1,16 @@
 # 01 · Integridad del alta
 
-## OM-01 | P0 | REVISION | - | Caracterizar el alta simple
+## OM-01 | P0 | HECHA | - | Caracterizar el alta simple
 
-Rama `codex/OM-01`. Cuatro pruebas añadidas. Pendientes de CI y validación de Dennis.
+Integrada en develop mediante [PR #39](https://github.com/omopockettool/omoni/pull/39) ([af5e77e](https://github.com/omopockettool/omoni/commit/af5e77e8333a613970dd8ba9c51975e149dacec8)). Cuatro pruebas de alta simple superadas.
 
 Añadir pruebas de DefaultCreateSingleEntryUseCase en OmoniTests con SwiftDataTestContainer y repositorios reales. Sin tocar producción. Usar un grupo y relaciones válidas. Releer en un contexto nuevo del mismo contenedor.
 - Aceptación: una lista simple y un único artículo de cantidad 1, concepto recortado, fecha, importe, relaciones y estado de pago correctos. Descripción vacía e importe negativo dejan ambas tablas sin altas.
 - iPhone: registrar «Café» por 2,50, volver a abrir y comprobar un único cargo en el día elegido.
 
-## OM-02 | P0 | LISTA | OM-01 | Guardar lista y artículo en una operación
+## OM-02 | P0 | REVISION | OM-01 | Guardar lista y artículo en una operación
+
+[PR #40](https://github.com/omopockettool/omoni/pull/40) · `codex/OM-02`. Guardado único y pruebas de fallo, reintento y lista vacía. Selector y pruebas del tablero correctos. Pendiente de CI y validación de Dennis.
 
 En ItemListRepository y su implementación, resolver referencias antes de mutar, insertar el conjunto y guardar una sola vez. Adaptar el caso de uso y DI. Conservar la creación de listas vacías intencionadas. Revisar el aislamiento del contexto para evitar revertir cambios ajenos.
 - Aceptación: OM-01 sigue pasando. Probar un fallo después de preparar la lista y antes de confirmar mediante un punto de fallo controlado con SwiftData real. Otro contexto observa cero altas y un reintento crea exactamente una. Sin eliminar datos previos.

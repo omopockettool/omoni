@@ -1,7 +1,6 @@
-
 import Foundation
-import UIKit
 import Observation
+import UIKit
 
 @MainActor
 
@@ -322,19 +321,25 @@ final class AddItemListViewModel {
         }
     }
 
-    private func loadLastUsedSelectionIds(forGroupId groupId: UUID) async -> (categoryId: UUID?, paymentMethodId: UUID?, hasHistory: Bool) {
+    private struct LastUsedSelection {
+        let categoryId: UUID?
+        let paymentMethodId: UUID?
+        let hasHistory: Bool
+    }
+
+    private func loadLastUsedSelectionIds(forGroupId groupId: UUID) async -> LastUsedSelection {
         do {
             let snapshots = try await loadUsageMemorySnapshots(forGroupId: groupId)
             usageMemorySnapshots = snapshots
             let lastRegistered = snapshots.max { $0.createdAt < $1.createdAt }
-            return (
-                snapshots.first { $0.categoryId != nil }?.categoryId,
-                lastRegistered?.paymentMethodId,
-                lastRegistered != nil
+            return LastUsedSelection(
+                categoryId: snapshots.first { $0.categoryId != nil }?.categoryId,
+                paymentMethodId: lastRegistered?.paymentMethodId,
+                hasHistory: lastRegistered != nil
             )
         } catch {
             usageMemorySnapshots = []
-            return (nil, nil, false)
+            return LastUsedSelection(categoryId: nil, paymentMethodId: nil, hasHistory: false)
         }
     }
 
@@ -471,6 +476,11 @@ final class AddItemListViewModel {
 
         do {
             let trimmedDescription = resolvedDescriptionForSave()
+            let references = ItemListReferences(
+                categoryId: categoryId,
+                paymentMethodId: paymentMethodId,
+                groupId: groupId
+            )
             let itemList: SDItemList
 
             switch entryStructure {
@@ -481,19 +491,14 @@ final class AddItemListViewModel {
                     description: trimmedDescription,
                     amount: priceDecimal,
                     date: date,
-                    categoryId: categoryId,
-                    paymentMethodId: paymentMethodId,
-                    groupId: groupId,
+                    references: references,
                     isPaid: !isFuture
                 )
             case .itemizedList:
                 itemList = try await createItemListUseCase.execute(
                     description: trimmedDescription,
-                    isList: true,
                     date: date,
-                    categoryId: categoryId,
-                    paymentMethodId: paymentMethodId,
-                    groupId: groupId
+                    references: references
                 )
             }
 

@@ -45,10 +45,7 @@ final class AppDIContainer {
         DefaultCreateItemListUseCase(itemListRepository: itemListRepository)
     }
     func makeCreateSingleEntryUseCase() -> CreateSingleEntryUseCase {
-        DefaultCreateSingleEntryUseCase(
-            itemListRepository: itemListRepository,
-            itemRepository: itemRepository
-        )
+        DefaultCreateSingleEntryUseCase(itemListRepository: itemListRepository)
     }
     func makeFetchItemListsUseCase() -> FetchItemListsUseCase {
         DefaultFetchItemListsUseCase(itemListRepository: itemListRepository)
