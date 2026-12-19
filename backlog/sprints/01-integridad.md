@@ -8,15 +8,21 @@ Añadir pruebas de DefaultCreateSingleEntryUseCase en OmoniTests con SwiftDataTe
 - Aceptación: una lista simple y un único artículo de cantidad 1, concepto recortado, fecha, importe, relaciones y estado de pago correctos. Descripción vacía e importe negativo dejan ambas tablas sin altas.
 - iPhone: registrar «Café» por 2,50, volver a abrir y comprobar un único cargo en el día elegido.
 
-## OM-02 | P0 | REVISION | OM-01 | Guardar lista y artículo en una operación
+## OM-02 | P0 | HECHA | OM-01 | Guardar lista y artículo en una operación
 
-[PR #40](https://github.com/omopockettool/omoni/pull/40) · `codex/OM-02`. Guardado único y pruebas de fallo, reintento y lista vacía. Selector y pruebas del tablero correctos. Pendiente de CI y validación de Dennis.
+Integrada en develop mediante [PR #40](https://github.com/omopockettool/omoni/pull/40) ([52d07ee](https://github.com/omopockettool/omoni/commit/52d07eed6916f84783f10f67006ec2964ae57fea)). Guardado único y pruebas de fallo, reintento y lista vacía. Build, SwiftLint y tests superados.
 
 En ItemListRepository y su implementación, resolver referencias antes de mutar, insertar el conjunto y guardar una sola vez. Adaptar el caso de uso y DI. Conservar la creación de listas vacías intencionadas. Revisar el aislamiento del contexto para evitar revertir cambios ajenos.
 - Aceptación: OM-01 sigue pasando. Probar un fallo después de preparar la lista y antes de confirmar mediante un punto de fallo controlado con SwiftData real. Otro contexto observa cero altas y un reintento crea exactamente una. Sin eliminar datos previos.
 - iPhone: alta simple y lista vacía, añadir dos artículos a la segunda, cerrar y reabrir.
 
-## OM-03 | P0 | LISTA | OM-02 | Impedir referencias de otro grupo
+## OM-16 | P0 | LISTA | OM-02 | Mostrar en Xcode cómo se guarda un gasto
+
+Reutilizar Logger con el subsistema Omoni y categorías de alta y persistencia. En Debug registrar inicio, intento de guardado y resultado de altas simples y listas vacías. Diferenciar validación fallida, fallo previo al guardado y rollback. En Release limitarse a errores relevantes sin datos personales.
+- Aceptación: emitir éxito solo después de guardar. Con el fallo inyectado de OM-02 comprobar rollback sin éxito y un único éxito al reintentar. No registrar conceptos, importes, identificadores, datos de pago ni errores sin filtrar. Mantener intactos el flujo y el esquema.
+- Xcode: documentar cómo abrir la consola, filtrar por categoría y compartir una traza de prueba. Verificar un alta simple y una lista vacía con datos ficticios.
+
+## OM-03 | P0 | LISTA | OM-16 | Impedir referencias de otro grupo
 
 Revisar DefaultItemListRepository y CreateRepositoryIntegrityTests. Validar en las dos rutas de alta que categoría y método seleccionados pertenecen al grupo indicado. Mantener las relaciones opcionales admitidas y documentar el caso de grupo ausente.
 - Aceptación: con grupos A y B, rechazar por separado categoría B y método B para A sin residuos. Aceptar referencias válidas y opcionales. No modificar backups.
@@ -28,6 +34,18 @@ Revisar los disparadores de AddItemListView y el estado de AddItemListViewModel.
 - Aceptación: dos envíos solapados solo producen un alta. Se puede reintentar tras un error y registrar dos compras iguales deliberadamente. Cubrir la regla fuera de la vista.
 - iPhone: pulsar guardar dos veces rápidamente, verificar una entrada y repetir la compra en un formulario nuevo.
 
-## OM-05 | P1 | LISTA | OM-04 | Cerrar el sprint de integridad
+## OM-17 | P1 | LISTA | OM-16 | Localizar y corregir dimensiones inválidas en SwiftUI
 
-Revisión de Dennis. Repetir los cuatro recorridos en iPhone y anotar resultados, referencias de integración e incidencias pendientes aquí. Si falla alguno, reabrirlo antes de avanzar. Sin PR de producto adicional.
+Se observaron cuatro avisos `Invalid frame dimension (negative or non-finite)` en el simulador. Uno apareció tras la carga inicial y tres tras mensajes del teclado. Aislar el recorrido y la vista responsable antes de atribuir la causa al foco o al teclado.
+- Aceptación: documentar el disparador y el cálculo afectado. Si el origen está en OMONI, corregirlo y cubrir con pruebas los límites que produzcan dimensiones negativas o no finitas. Si no se reproduce, registrar qué se comprobó y qué evidencia falta.
+- Validación: repetir arranque, apertura y cierre del formulario y cambios de foco. Verificar que el recorrido corregido no emite el aviso ni recorta contenido.
+
+## OM-18 | P2 | LISTA | OM-16 | Auditar conflictos de teclado y foco en los formularios
+
+Investigar los 16 conflictos entre `accessoryView.bottom` e `inputView.top` y los tres avisos de sesión de `RTIInputSystemClient`. Comparar simulador e iPhone físico con los mismos pasos. Revisar foco, accesorios y presentación del formulario.
+- Aceptación: registrar dispositivos, versiones y pasos reproducibles. Corregir solo conflictos atribuibles a OMONI. Si el origen es UIKit, documentar la evidencia y el impacto sin ocultar avisos ni alterar restricciones internas.
+- Validación: alternar entre importe y concepto, ocultar el teclado, guardar, cancelar y volver a abrir. Comprobar que el foco responde, los controles siguen accesibles y no se pierde texto durante la edición.
+
+## OM-05 | P1 | LISTA | OM-04,OM-17,OM-18 | Cerrar el sprint de integridad
+
+Revisión de Dennis. Repetir los recorridos en iPhone y comprobar las trazas en Xcode. Anotar aquí los resultados, las referencias de integración y las incidencias pendientes. Si falla alguno, reabrirlo antes de avanzar. Sin PR de producto adicional.
