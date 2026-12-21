@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import XCTest
 @testable import Omoni
@@ -11,10 +12,23 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
     private var paymentMethod: SDPaymentMethod!
     private let entryDate = Date(timeIntervalSince1970: 1_700_000_000)
 
+    private let events = OSAllocatedUnfairLock(initialState: [String]())
+
+    private var trace: EntryTrace {
+        EntryTrace { [events] kind, event in
+            events.withLock { $0.append("\(kind.rawValue) \(event.rawValue)") }
+        }
+    }
+
+    private var messages: [String] {
+        events.withLock { $0 }
+    }
+
     override func setUp() async throws {
         store = try SwiftDataTestContainer()
         useCase = DefaultCreateSingleEntryUseCase(
-            itemListRepository: store.makeItemListRepository()
+            itemListRepository: store.makeItemListRepository(trace: trace),
+            trace: trace
         )
         group = try store.insertGroup()
         category = try store.insertCategory(name: "Comida", group: group)
@@ -34,6 +48,7 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
 
     func testPaidEntryPersistsAsOneListAndOneItem() async throws {
         try await checkPersistedEntry(isPaid: true)
+        XCTAssertEqual(messages, ["single started", "single saveAttempt", "single saved"])
     }
 
     func testPendingEntryPersistsAsOneListAndOneItem() async throws {
@@ -45,6 +60,7 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
             _ = try await create(description: " \n\t ")
             XCTFail("Expected invalidDescription")
         } catch ValidationError.invalidDescription {}
+        XCTAssertEqual(messages, ["single started", "single validationFailed"])
         try checkEmptyStore()
     }
 
@@ -53,19 +69,20 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
             _ = try await create(amount: -1)
             XCTFail("Expected invalidAmount")
         } catch ValidationError.invalidAmount {}
+        XCTAssertEqual(messages, ["single started", "single validationFailed"])
         try checkEmptyStore()
     }
 
     func testFailureBeforeSaveLeavesNoEntryAndRetrySavesExactlyOne() async throws {
         enum InjectedFailure: Error { case beforeSave }
         var shouldFail = true
-        let repository = DefaultItemListRepository(context: store.context) {
+        let repository = DefaultItemListRepository(context: store.context, trace: trace) {
             if shouldFail {
                 shouldFail = false
                 throw InjectedFailure.beforeSave
             }
         }
-        useCase = DefaultCreateSingleEntryUseCase(itemListRepository: repository)
+        useCase = DefaultCreateSingleEntryUseCase(itemListRepository: repository, trace: trace)
         store.context.autosaveEnabled = false
         let unrelated = try store.insertGroup(name: "Original")
         unrelated.name = "Unsaved"
@@ -74,11 +91,14 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
             _ = try await create()
             XCTFail("Expected failure before save")
         } catch InjectedFailure.beforeSave {}
+        let failed = ["single started", "single preSaveFailed", "single rolledBack"]
+        XCTAssertEqual(messages, failed)
         try checkEmptyStore()
         XCTAssertEqual(unrelated.name, "Unsaved")
         XCTAssertTrue(store.context.hasChanges)
 
         try await checkPersistedEntry(isPaid: false)
+        XCTAssertEqual(messages, failed + ["single started", "single saveAttempt", "single saved"])
         XCTAssertEqual(unrelated.name, "Unsaved")
         XCTAssertTrue(store.context.hasChanges)
         let reader = ModelContext(store.container)
@@ -86,13 +106,33 @@ final class CreateSingleEntryUseCaseTests: XCTestCase {
         XCTAssertEqual(groups.first { $0.id == unrelated.id }?.name, "Original")
     }
 
+    func testMissingReferenceFailsBeforeAnyWrite() async throws {
+        do {
+            _ = try await createList.execute(
+                description: "Compra",
+                date: entryDate,
+                references: ItemListReferences(categoryId: UUID(), paymentMethodId: nil, groupId: group.id)
+            )
+            XCTFail("Expected missing category")
+        } catch RepositoryError.notFound {}
+        XCTAssertEqual(messages, ["emptyList started", "emptyList preSaveFailed"])
+        try checkEmptyStore()
+    }
+
+    private var createList: DefaultCreateItemListUseCase {
+        DefaultCreateItemListUseCase(
+            itemListRepository: store.makeItemListRepository(trace: trace),
+            trace: trace
+        )
+    }
+
     func testItemizedListCanStartEmptyAndReceiveItems() async throws {
-        let createList = DefaultCreateItemListUseCase(itemListRepository: store.makeItemListRepository())
         let list = try await createList.execute(
             description: "Compra",
             date: entryDate,
             references: ItemListReferences(categoryId: nil, paymentMethodId: nil, groupId: group.id)
         )
+        XCTAssertEqual(messages, ["emptyList started", "emptyList saveAttempt", "emptyList saved"])
         XCTAssertTrue(list.modelContext === store.context)
         let reader = ModelContext(store.container)
         let empty = try XCTUnwrap(reader.fetch(FetchDescriptor<SDItemList>()).first)

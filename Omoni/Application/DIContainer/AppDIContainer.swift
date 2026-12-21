@@ -33,7 +33,7 @@ final class AppDIContainer {
         groupRepository = DefaultGroupRepository(context: context)
         categoryRepository = DefaultCategoryRepository(context: context)
         paymentMethodRepository = DefaultPaymentMethodRepository(context: context)
-        itemListRepository = DefaultItemListRepository(context: context)
+        itemListRepository = DefaultItemListRepository(context: context, trace: .system)
         itemRepository = DefaultItemRepository(context: context)
         userGroupRepository = DefaultUserGroupRepository(context: context)
         backupRepository = DefaultBackupRepository(context: context)
@@ -42,10 +42,10 @@ final class AppDIContainer {
     // MARK: - ItemList Use Cases
 
     func makeCreateItemListUseCase() -> CreateItemListUseCase {
-        DefaultCreateItemListUseCase(itemListRepository: itemListRepository)
+        DefaultCreateItemListUseCase(itemListRepository: itemListRepository, trace: .system)
     }
     func makeCreateSingleEntryUseCase() -> CreateSingleEntryUseCase {
-        DefaultCreateSingleEntryUseCase(itemListRepository: itemListRepository)
+        DefaultCreateSingleEntryUseCase(itemListRepository: itemListRepository, trace: .system)
     }
     func makeFetchItemListsUseCase() -> FetchItemListsUseCase {
         DefaultFetchItemListsUseCase(itemListRepository: itemListRepository)
