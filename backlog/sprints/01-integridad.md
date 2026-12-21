@@ -16,9 +16,9 @@ En ItemListRepository y su implementación, resolver referencias antes de mutar,
 - Aceptación: OM-01 sigue pasando. Probar un fallo después de preparar la lista y antes de confirmar mediante un punto de fallo controlado con SwiftData real. Otro contexto observa cero altas y un reintento crea exactamente una. Sin eliminar datos previos.
 - iPhone: alta simple y lista vacía, añadir dos artículos a la segunda, cerrar y reabrir.
 
-## OM-16 | P0 | REVISION | OM-02 | Mostrar en Xcode cómo se guarda un gasto
+## OM-16 | P0 | HECHA | OM-02 | Mostrar en Xcode cómo se guarda un gasto
 
-[Comparar codex/OM-16 con develop](https://github.com/omopockettool/omoni/compare/develop...codex/OM-16). Trazas y pruebas de ambas rutas añadidas. Selector y pruebas del tablero correctos. Pendiente de CI y [validación en iPhone con Xcode](../../docs/entry-traces.md).
+Integrada en develop mediante [PR #42](https://github.com/omopockettool/omoni/pull/42) ([9f12e94](https://github.com/omopockettool/omoni/commit/9f12e942d9445b3a53fdc6c8a420658b3c10b206)). Dennis aceptó la validación en simulador el 21/12/2026 sin exigir iPhone físico para esta ficha. Trazas de creación y guardado correctas, persistencia tras recompilar y revisión Codex sin hallazgos. Las trazas de edición y eliminación quedan fuera del alcance.
 
 Reutilizar Logger con el subsistema Omoni y categorías de alta y persistencia. En Debug registrar inicio, intento de guardado y resultado de altas simples y listas vacías. Diferenciar validación fallida, fallo previo al guardado y rollback. En Release limitarse a errores relevantes sin datos personales.
 - Aceptación: emitir éxito solo después de guardar. Con el fallo inyectado de OM-02 comprobar rollback sin éxito y un único éxito al reintentar. No registrar conceptos, importes, identificadores, datos de pago ni errores sin filtrar. Mantener intactos el flujo y el esquema.
@@ -56,6 +56,22 @@ Investigar los 16 conflictos entre `accessoryView.bottom` e `inputView.top` y lo
 - Aceptación: registrar dispositivos, versiones y pasos reproducibles. Corregir solo conflictos atribuibles a OMONI. Si el origen es UIKit, documentar la evidencia y el impacto sin ocultar avisos ni alterar restricciones internas.
 - Validación: alternar entre importe y concepto, ocultar el teclado, guardar, cancelar y volver a abrir. Comprobar que el foco responde, los controles siguen accesibles y no se pierde texto durante la edición.
 
-## OM-05 | P1 | LISTA | OM-04,OM-17,OM-18,OM-19 | Cerrar el sprint de integridad
+## OM-20 | P2 | LISTA | OM-04,OM-19 | Validar la PR histórica de estado del formulario
+
+Trabajo previo de Dennis en [PR #36](https://github.com/omopockettool/omoni/pull/36), rama `fix/create-edit-new`, commit [4d61cd1](https://github.com/omopockettool/omoni/commit/4d61cd1876fa46ce0fd3ba17d0a057c2e2a5487b). A 21/12/2026 sigue abierta y no integrada. [CI histórica](https://github.com/omopockettool/omoni/actions/runs/43978358108): SwiftLint, Build y Unit Tests correctos. Propone 1.0.1 (build de la app 5) y modifica el changelog. No es una PR de mantenimiento activa; su turno empieza al seleccionar esta ficha.
+
+- Contrastar el diff con develop actualizado y con OM-04. Revisar la identidad y el ciclo de vida del formulario de Dashboard al alternar creación y edición. Distinguir cambios ya presentes, obsoletos y todavía necesarios. No modificar la rama original ni arrastrar sus cambios de versión.
+- Aceptación: verificar que crear tras editar no hereda estado de otra entrada y que editar refresca la entrada correcta sin duplicar registros. Si hace falta recuperar código, hacerlo en la rama propia de la ficha con cobertura de regresión y CI actual. Si no hace falta, documentar evidencia y proponer a Dennis cerrar o conservar la PR original. Auditar el impacto en CHANGELOG.md, MARKETING_VERSION y CURRENT_PROJECT_VERSION sin modificarlos; la versión final requiere decisión de Dennis.
+- iPhone: crear un gasto de prueba, editar otro, volver a crear y comprobar que el formulario está limpio y que el gasto editado refleja los cambios al reabrir la app.
+
+## OM-21 | P2 | LISTA | OM-20 | Validar la PR histórica del mes seleccionado en Dashboard
+
+Trabajo previo de Dennis en [PR #37](https://github.com/omopockettool/omoni/pull/37), rama `feature/selected-month`, commit [485c0e1](https://github.com/omopockettool/omoni/commit/485c0e12d0d0ba56cb8740e73bf284efe53debc1). A 21/12/2026 sigue abierta y no integrada. [CI histórica](https://github.com/omopockettool/omoni/actions/runs/43978542638): Build y Unit Tests correctos; SwiftLint falló. Propone 1.0.2 (build de la app 6) e incluye entradas de changelog 1.0.1 y 1.0.2, pero no contiene el commit de PR #36. No es una PR de mantenimiento activa.
+
+- Comparar con develop y el resultado de OM-20. Verificar que la pestaña del mes refleja el filtro seleccionado, revisar la separación entre View y ViewModel y diagnosticar el fallo histórico de SwiftLint. Evitar duplicar los cambios de la otra PR.
+- Aceptación: verificar estado y etiqueta para mes actual y meses distintos, incluida la transición al mes actual; añadir pruebas de regresión si se recupera código en la rama propia de la ficha. Dejar CI actual satisfactoria para cualquier cambio y proponer a Dennis el destino de la PR original. Revisar coherencia y duplicidades del changelog y versiones Xcode, About OMO y metadatos de backup si procede; sin cambios de versión ni publicación de releases durante la auditoría.
+- iPhone: seleccionar un mes anterior, comprobar etiqueta y gastos mostrados, volver al actual y verificar que ambos se actualizan de forma coherente.
+
+## OM-05 | P1 | LISTA | OM-04,OM-17,OM-18,OM-19,OM-20,OM-21 | Cerrar el sprint de integridad
 
 Revisión de Dennis. Repetir los recorridos en iPhone y comprobar las trazas en Xcode. Anotar aquí los resultados, las referencias de integración y las incidencias pendientes. Si falla alguno, reabrirlo antes de avanzar. Sin PR de producto adicional.

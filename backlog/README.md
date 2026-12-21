@@ -8,7 +8,7 @@ Objetivo del primer ciclo: que un alta se guarde completa, en el grupo correcto 
 | 2 | [Reglas de registro](sprints/02-reglas.md) | Reglas verificables fuera de SwiftUI |
 | 3 | [Operación y mantenimiento](sprints/03-operacion.md) | CI comprobable y rutina reutilizable |
 
-El primer sprint tiene nueve sesiones de revisión de 30 minutos y los siguientes, cinco cada uno. Es una previsión de dedicación de Dennis, no un plazo para el agente. Reservar la última para cerrar incidencias. Si una revisión supera el tiempo, continuar al día siguiente con la misma tarea. No acumular PR.
+El primer sprint tiene once sesiones de revisión de 30 minutos y los siguientes, cinco cada uno. Es una previsión de dedicación de Dennis, no un plazo para el agente. Reservar la última para cerrar incidencias. Si una revisión supera el tiempo, continuar al día siguiente con la misma tarea. No acumular PR.
 
 ## Uso diario
 
