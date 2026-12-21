@@ -1,6 +1,6 @@
 # OMONI · Base técnica
 
-Objetivo del primer ciclo: que un alta se guarde completa, en el grupo correcto y con un importe coherente. Quedan fuera las nuevas funciones, las migraciones, las releases y el marketing.
+Objetivo del primer ciclo: que un alta se guarde completa, en el grupo correcto y con un importe coherente. Quedan fuera las nuevas funciones, las migraciones, la ejecución de releases y el marketing. El [plan de checkpoints de producción](releases.md) permite identificar oportunidades de publicación incremental sin convertirlas en fechas límite ni conceder permisos de release.
 
 | Orden | Sprint | Resultado esperado |
 |---|---|---|
