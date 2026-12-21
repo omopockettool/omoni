@@ -16,7 +16,9 @@ En ItemListRepository y su implementación, resolver referencias antes de mutar,
 - Aceptación: OM-01 sigue pasando. Probar un fallo después de preparar la lista y antes de confirmar mediante un punto de fallo controlado con SwiftData real. Otro contexto observa cero altas y un reintento crea exactamente una. Sin eliminar datos previos.
 - iPhone: alta simple y lista vacía, añadir dos artículos a la segunda, cerrar y reabrir.
 
-## OM-16 | P0 | LISTA | OM-02 | Mostrar en Xcode cómo se guarda un gasto
+## OM-16 | P0 | REVISION | OM-02 | Mostrar en Xcode cómo se guarda un gasto
+
+[Comparar codex/OM-16 con develop](https://github.com/omopockettool/omoni/compare/develop...codex/OM-16). Trazas y pruebas de ambas rutas añadidas. Selector y pruebas del tablero correctos. Pendiente de CI y [validación en iPhone con Xcode](../../docs/entry-traces.md).
 
 Reutilizar Logger con el subsistema Omoni y categorías de alta y persistencia. En Debug registrar inicio, intento de guardado y resultado de altas simples y listas vacías. Diferenciar validación fallida, fallo previo al guardado y rollback. En Release limitarse a errores relevantes sin datos personales.
 - Aceptación: emitir éxito solo después de guardar. Con el fallo inyectado de OM-02 comprobar rollback sin éxito y un único éxito al reintentar. No registrar conceptos, importes, identificadores, datos de pago ni errores sin filtrar. Mantener intactos el flujo y el esquema.

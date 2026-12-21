@@ -28,8 +28,8 @@ final class SwiftDataTestContainer {
         DefaultPaymentMethodRepository(context: context)
     }
 
-    func makeItemListRepository() -> ItemListRepository {
-        DefaultItemListRepository(context: context)
+    func makeItemListRepository(trace: EntryTrace = EntryTrace { _, _ in }) -> ItemListRepository {
+        DefaultItemListRepository(context: context, trace: trace)
     }
 
     func makeItemRepository() -> ItemRepository {

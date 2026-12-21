@@ -10,9 +10,11 @@ protocol CreateItemListUseCase {
 
 final class DefaultCreateItemListUseCase: CreateItemListUseCase {
     private let itemListRepository: ItemListRepository
+    private let trace: EntryTrace
 
-    init(itemListRepository: ItemListRepository) {
+    init(itemListRepository: ItemListRepository, trace: EntryTrace) {
         self.itemListRepository = itemListRepository
+        self.trace = trace
     }
 
     func execute(
@@ -20,6 +22,7 @@ final class DefaultCreateItemListUseCase: CreateItemListUseCase {
         date: Date,
         references: ItemListReferences
     ) async throws -> SDItemList {
+        trace.record(.emptyList, .started)
         return try await itemListRepository.createItemList(
             description: description,
             date: date,
@@ -40,9 +43,11 @@ protocol CreateSingleEntryUseCase {
 
 final class DefaultCreateSingleEntryUseCase: CreateSingleEntryUseCase {
     private let itemListRepository: ItemListRepository
+    private let trace: EntryTrace
 
-    init(itemListRepository: ItemListRepository) {
+    init(itemListRepository: ItemListRepository, trace: EntryTrace) {
         self.itemListRepository = itemListRepository
+        self.trace = trace
     }
 
     func execute(
@@ -52,9 +57,16 @@ final class DefaultCreateSingleEntryUseCase: CreateSingleEntryUseCase {
         references: ItemListReferences,
         isPaid: Bool
     ) async throws -> SDItemList {
+        trace.record(.single, .started)
         let trimmedDescription = description.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedDescription.isEmpty else { throw ValidationError.invalidDescription }
-        guard amount >= 0 else { throw ValidationError.invalidAmount }
+        guard !trimmedDescription.isEmpty else {
+            trace.record(.single, .validationFailed)
+            throw ValidationError.invalidDescription
+        }
+        guard amount >= 0 else {
+            trace.record(.single, .validationFailed)
+            throw ValidationError.invalidAmount
+        }
 
         return try await itemListRepository.createSingleEntry(
             description: trimmedDescription,
