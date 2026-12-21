@@ -27,6 +27,12 @@ Para sesiones de backlog de Codex rige la [autorización de Dennis](../AGENTS.md
 
 Al recibir «revisa la PR de hoy», volver a consultar el estado actual. No reutilizar un resultado anterior tras nuevos commits. Si Dennis comunica un fallo, registrar pasos, esperado y observado y retomar la misma ficha.
 
+## Registro de deuda técnica
+
+Cualquier hallazgo técnico que quede fuera del alcance de la ficha vigente y merezca seguimiento se registrará antes de cerrar la revisión, en una ficha existente, una nueva ficha con ID único o una incidencia de GitHub enlazada. Comprobar duplicidades en todos los sprints y las incidencias antes de asignar ID. Anotar origen (PR, SHA y archivo cuando proceda), evidencia, impacto, prioridad propuesta, dependencias, criterio de aceptación y si se trata de un fallo confirmado o una hipótesis.
+
+Si existe una PR de mantenimiento abierta, registrar el hallazgo en una incidencia y trasladarlo al backlog en una actualización posterior que Dennis pueda revisar. Evitar abrir otra PR de mantenimiento o ampliar el alcance de la actual por este motivo. La ficha nueva permanece LISTA hasta que el selector la elija. Los riesgos urgentes de integridad se comunican a Dennis de inmediato. Esta regla no concede nuevos permisos de escritura ni publicación y no autoriza cambios de prioridad o integración sin respetar el procedimiento.
+
 ## Revisión en GitHub
 
 Dennis puede solicitar una revisión puntual comentando `@codex review` en la PR o acotarla con `@codex review for potential data loss`. Comprobar que el resumen corresponde al último SHA. Una solicitud manual no comprueba el disparador automático al abrir una PR. La decisión de integrar sigue siendo de Dennis.

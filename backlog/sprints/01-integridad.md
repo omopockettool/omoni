@@ -34,6 +34,14 @@ Revisar los disparadores de AddItemListView y el estado de AddItemListViewModel.
 - Aceptación: dos envíos solapados solo producen un alta. Se puede reintentar tras un error y registrar dos compras iguales deliberadamente. Cubrir la regla fuera de la vista.
 - iPhone: pulsar guardar dos veces rápidamente, verificar una entrada y repetir la compra en un formulario nuevo.
 
+## OM-19 | P1 | LISTA | OM-02 | Auditar la identidad de modelos entre contextos SwiftData
+
+Registro: [incidencia #43](https://github.com/omopockettool/omoni/issues/43). Hallazgo de la revisión humana de [PR #42 (OM-16)](https://github.com/omopockettool/omoni/pull/42), heredado de [PR #40 (OM-02)](https://github.com/omopockettool/omoni/pull/40). En `DefaultItemListRepository.saveList`, tras guardar en el contexto aislado, `context.model(for: itemList.persistentModelID) as? SDItemList ?? itemList` podría devolver un modelo asociado al contexto de escritura si falla la recuperación en el contexto del llamador. Las pruebas actuales del alta verifican que el modelo devuelto pertenece al contexto del llamador en los casos normales; no se ha confirmado un fallo del fallback.
+
+- Investigar el contrato de identidad y ciclo de vida de ambos contextos, cuándo puede alcanzarse el fallback y cómo reaccionan las operaciones posteriores. Documentar la evidencia, incluidos los casos no reproducibles.
+- Aceptación: con `SwiftDataTestContainer` y repositorios reales, comprobar el contexto e identidad persistente de las altas simple y de lista vacía, su edición y eliminación posteriores, y la relectura desde otro contexto. Si se confirma el riesgo, corregirlo sin inducir un reintento que duplique un alta ya guardada. Conservar datos previos, guardado atómico, rollback y trazas de OM-16. Sin cambios de esquema ni migraciones.
+- iPhone: crear un gasto y una lista de prueba, editar ambos, cerrar y reabrir, comprobar las modificaciones, eliminar y confirmar que no quedan residuos.
+
 ## OM-17 | P1 | LISTA | OM-16 | Localizar y corregir dimensiones inválidas en SwiftUI
 
 Se observaron cuatro avisos `Invalid frame dimension (negative or non-finite)` en el simulador. Uno apareció tras la carga inicial y tres tras mensajes del teclado. Aislar el recorrido y la vista responsable antes de atribuir la causa al foco o al teclado.
@@ -46,6 +54,6 @@ Investigar los 16 conflictos entre `accessoryView.bottom` e `inputView.top` y lo
 - Aceptación: registrar dispositivos, versiones y pasos reproducibles. Corregir solo conflictos atribuibles a OMONI. Si el origen es UIKit, documentar la evidencia y el impacto sin ocultar avisos ni alterar restricciones internas.
 - Validación: alternar entre importe y concepto, ocultar el teclado, guardar, cancelar y volver a abrir. Comprobar que el foco responde, los controles siguen accesibles y no se pierde texto durante la edición.
 
-## OM-05 | P1 | LISTA | OM-04,OM-17,OM-18 | Cerrar el sprint de integridad
+## OM-05 | P1 | LISTA | OM-04,OM-17,OM-18,OM-19 | Cerrar el sprint de integridad
 
 Revisión de Dennis. Repetir los recorridos en iPhone y comprobar las trazas en Xcode. Anotar aquí los resultados, las referencias de integración y las incidencias pendientes. Si falla alguno, reabrirlo antes de avanzar. Sin PR de producto adicional.
