@@ -17,6 +17,10 @@ Para sesiones de backlog de Codex rige la [autorización de Dennis](../AGENTS.md
 5. Con autorización explícita de escritura Git y publicación, usar solo la rama propia `codex/<ID>` desde develop actualizado. Incluir únicamente archivos revisados, marcar REVISION, abrir o actualizar una PR a develop con el ID en el título. Nunca forzar push, aprobar, integrar ni publicar releases. Sin autorización, conservar el trabajo local, indicar la ruta y parar. Estas instrucciones no conceden permisos.
 6. Consultar SwiftLint, Build y Unit Tests para la última revisión de la PR. Enlazar la ejecución y verificar que corresponde al último cambio. Si falta evidencia, decir «sin verificar». Si sigue en curso, decir «pendiente». Un job verde sin archivos que analizar no implica que se ejecutó el lint. Solo declarar «lista para probar» con CI satisfactoria y sin conflictos. Dennis decide la integración tras probar en iPhone.
 
+## Checkpoints de producción
+
+Leer [releases.md](releases.md) al reconciliar el backlog y consultar sus dependencias. Si se alcanza un checkpoint, comunicarlo en el informe con su evidencia, comprobaciones pendientes y la decisión de Dennis. No implica detener ni acelerar el selector, modificar versiones o ejecutar una release. La validación puede ocupar varias sesiones y no se abre una PR solo para registrar estados. La publicación y cualquier decisión sobre ramas siguen fuera de la autorización autónoma.
+
 ## Informe al terminar o al preguntar por la tarde
 
 - ID, estado, enlace de PR o ruta local, base y SHA comprobado.
