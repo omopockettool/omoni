@@ -7,6 +7,7 @@ For backlog sessions follow [backlog/operacion.md](backlog/operacion.md). The sa
 - Views render. ViewModels manage UI state. Use cases own business rules. Repositories own SwiftData access. Inject through AppDIContainer.
 - Use SwiftDataTestContainer for repository tests. Add regression coverage for fixes.
 - No local Xcode builds, simulator runs or launches. Report local checks separately from GitHub Actions and physical-device validation.
+- Review CHANGELOG.md for every task. Record notable product changes under [Unreleased] in the same PR; for test-only, internal or documentation-only changes without product impact, report why no entry is needed. Never change release headers, marketing version or build number without Dennis's explicit authorization.
 - Leave unrelated user work intact. Outside authorized backlog sessions, require explicit permission before Git writes or publication.
 
 ## Codex backlog authorization
