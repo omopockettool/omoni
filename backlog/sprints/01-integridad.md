@@ -24,7 +24,9 @@ Reutilizar Logger con el subsistema Omoni y categorías de alta y persistencia. 
 - Aceptación: emitir éxito solo después de guardar. Con el fallo inyectado de OM-02 comprobar rollback sin éxito y un único éxito al reintentar. No registrar conceptos, importes, identificadores, datos de pago ni errores sin filtrar. Mantener intactos el flujo y el esquema.
 - Xcode: documentar cómo abrir la consola, filtrar por categoría y compartir una traza de prueba. Verificar un alta simple y una lista vacía con datos ficticios.
 
-## OM-03 | P0 | LISTA | OM-16 | Impedir referencias de otro grupo
+## OM-03 | P0 | REVISION | OM-16 | Impedir referencias de otro grupo
+
+[Cambios de codex/OM-03](https://github.com/omopockettool/omoni/compare/develop...codex/OM-03) sobre `969c971`. En ambas altas, una referencia de otro grupo se rechaza antes de insertar con `RepositoryError.notFound`. Sin grupo de destino solo se admiten referencias omitidas o sin grupo. Cinco pruebas nuevas comprueban las relaciones y la ausencia de residuos desde otro contexto. Selector y pruebas del tablero correctos. Pendiente de CI, revisión y validación de Dennis en iPhone.
 
 Revisar DefaultItemListRepository y CreateRepositoryIntegrityTests. Validar en las dos rutas de alta que categoría y método seleccionados pertenecen al grupo indicado. Mantener las relaciones opcionales admitidas y documentar el caso de grupo ausente.
 - Aceptación: con grupos A y B, rechazar por separado categoría B y método B para A sin residuos. Aceptar referencias válidas y opcionales. No modificar backups.
