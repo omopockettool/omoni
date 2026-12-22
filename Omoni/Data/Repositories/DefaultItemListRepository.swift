@@ -113,16 +113,19 @@ final class DefaultItemListRepository: ItemListRepository {
             }
             return group
         }
+        // Without a destination group, only ungrouped references are valid.
         let category = try references.categoryId.map { targetId in
             let descriptor = FetchDescriptor<SDCategory>(predicate: #Predicate { $0.id == targetId })
-            guard let category = try writer.fetch(descriptor).first else {
+            guard let category = try writer.fetch(descriptor).first,
+                  category.group?.id == references.groupId else {
                 throw RepositoryError.notFound
             }
             return category
         }
         let paymentMethod = try references.paymentMethodId.map { targetId in
             let descriptor = FetchDescriptor<SDPaymentMethod>(predicate: #Predicate { $0.id == targetId })
-            guard let paymentMethod = try writer.fetch(descriptor).first else {
+            guard let paymentMethod = try writer.fetch(descriptor).first,
+                  paymentMethod.group?.id == references.groupId else {
                 throw RepositoryError.notFound
             }
             return paymentMethod
