@@ -46,7 +46,11 @@ Then map that category to the explicit semantic version that should be written i
 - `About OMO` current version row must reflect the live bundle values, not a hardcoded string.
 - When versioning changes, verify any in-app release/version surface that reads the current installed version still reflects `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` correctly.
 
-### Changelog and commit workflow
+### Unreleased maintenance
+
+For each task, review CHANGELOG.md and add notable product changes to Unreleased in the same PR. Test-only, internal or documentation-only changes without product impact need no entry; explain the omission in the report. This does not require choosing a version bump. Never change a release header or Xcode version/build settings without explicit authorization from Dennis.
+
+## Changelog and commit workflow (public release)
 
 1. Ask whether the bump is `major`, `minor`, or `fix` unless already specified.
 2. Write or update the changelog version header.

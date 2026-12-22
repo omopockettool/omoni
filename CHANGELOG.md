@@ -5,6 +5,15 @@ All notable public changes to OMONI will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Save a single expense and its list atomically, without leaving partial records on failure; preserve intentionally empty lists. ([OM-02, PR #40](https://github.com/omopockettool/omoni/pull/40))
+- Reject categories and payment methods from another group when creating an expense or list, while preserving optional references. ([OM-03, PR #47](https://github.com/omopockettool/omoni/pull/47))
+
+### Changed
+- Improve creation and persistence diagnostics without logging personal expense data. ([OM-16, PR #42](https://github.com/omopockettool/omoni/pull/42))
+
 ## [1.0.0] - 2026-07-04
 
 ### Added
