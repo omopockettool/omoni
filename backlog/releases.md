@@ -17,7 +17,7 @@ La [ejecución histórica de CI de PR #16](https://github.com/omopockettool/omon
 | CP-01 | Integridad del alta | OM-01, OM-02, OM-16, OM-03, OM-04, OM-19 | Guardado atómico, grupo correcto, referencias válidas, ausencia de duplicados, identidad de SwiftData, persistencia y trazas. Primera oportunidad de publicación, sin esperar al cierre de todo el sprint. |
 | CP-02 | Estabilidad de presentación | CP-01 como revisión de alcance (no exige publicarla); OM-17, OM-18, OM-20, OM-21 y cierre OM-05 | Dimensiones, teclado, foco, ciclos de crear/editar y mes seleccionado. Trabajo previo de PR #36 y #37 recuperado solo cuando proceda. |
 | CP-03 | Reglas de registro | OM-10 (incluye OM-06 a OM-09 y los cierres previos) | Importes, decimales, estados de pago inicial y totales en alta y edición. |
-| CP-04 | Madurez técnica | OM-15 (incluye OM-11 a OM-14 y los cierres previos) | CI, filtro de SwiftLint, límites de arquitectura y continuidad. Si no hay cambio de producto que justifique release, cerrar sin publicar. |
+| CP-04 | Madurez técnica | OM-15 (incluye OM-11 a OM-14, OM-22 y los cierres previos) | CI, filtro de SwiftLint, límites de arquitectura, continuidad y auditoría de preparación para otros puntos de entrada (OM-22). No exige implementar voz. Si no hay cambio de producto que justifique release, cerrar sin publicar. |
 
 Estado inicial: los cuatro checkpoints están pendientes. El cumplimiento de sus fichas habilita una revisión, no declara una candidata apta. Las revisiones son acumulativas respecto a la última versión distribuida, aunque se hayan omitido publicaciones intermedias.
 

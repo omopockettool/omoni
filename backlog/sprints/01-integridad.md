@@ -32,9 +32,9 @@ Revisar DefaultItemListRepository y CreateRepositoryIntegrityTests. Validar en l
 - Aceptación: con grupos A y B, rechazar por separado categoría B y método B para A sin residuos. Aceptar referencias válidas y opcionales. No modificar backups.
 - iPhone: cambiar de grupo durante el alta y comprobar que las opciones y el registro final pertenecen al destino.
 
-## OM-04 | P1 | REVISION | OM-03 | Evitar el doble envío del formulario
+## OM-04 | P1 | HECHA | OM-03 | Evitar el doble envío del formulario
 
-[Cambios de codex/OM-04](https://github.com/omopockettool/omoni/compare/develop...codex/OM-04) sobre `9e0fd98`. Cada formulario admite un envío en curso, permite reintentar tras un fallo y queda bloqueado tras el éxito hasta el cierre. Cuatro pruebas con SwiftData cubren pulsaciones solapadas, lista vacía, reintento y compra idéntica en otro formulario. Selector y pruebas del tablero correctos. Pendiente de CI, revisión y prueba en iPhone.
+Integrada por Dennis en develop mediante [PR #49](https://github.com/omopockettool/omoni/pull/49) ([0ff0287](https://github.com/omopockettool/omoni/commit/0ff02870b5c248fb482a2289611f32491a6cf3c8)). Cada formulario admite un envío en curso, permite reintentar tras un fallo y queda bloqueado tras el éxito hasta el cierre. Cuatro pruebas con SwiftData cubren pulsaciones solapadas, lista vacía, reintento y compra idéntica en otro formulario. [CI](https://github.com/omopockettool/omoni/actions/runs/51271785152) correcta y [Codex Code Review](https://github.com/omopockettool/omoni/pull/49#issuecomment-7983159977) sin hallazgos en `52f963a`. Dennis validó en simulador altas, pulsaciones repetidas y creación de lista vacía con artículos posteriores. La validación en iPhone físico sigue pendiente para el checkpoint de producción.
 
 Revisar los disparadores de AddItemListView y el estado de AddItemListViewModel. Serializar el envío antes del primer await y liberar el bloqueo también al fallar. No deduplicar por importe o descripción.
 - Aceptación: dos envíos solapados solo producen un alta. Se puede reintentar tras un error y registrar dos compras iguales deliberadamente. Cubrir la regla fuera de la vista.

@@ -20,7 +20,14 @@ Añadir un chequeo local acotado a Omoni/Presentation para acceso directo a Mode
 Simular con datos ficticios una tarea pendiente, una PR con CI fallida, otra en revisión y una integrada. Validar el selector y el procedimiento compartido por Codex y Claude.
 - Aceptación: ambos reciben las mismas instrucciones, una sola tarea activa, evidencia por SHA y ningún segundo intento de publicación. Revisar los informes sin publicar.
 
-## OM-15 | P2 | LISTA | OM-14 | Cerrar y extraer la plantilla
+## OM-22 | P2 | LISTA | OM-13 | Auditar la reutilización del alta sin interfaz gráfica
+
+Evaluar una operación concreta (alta simple mediante DefaultCreateSingleEntryUseCase) desde la perspectiva de un futuro adaptador de voz o Atajos, a partir de [ARCHITECTURE.md](../../docs/ARCHITECTURE.md). Inventariar entradas, alcance de grupo, decisiones aún dependientes del formulario, errores, persistencia, resultado, aislamiento y reintento. Contrastar OM-04, OM-19 y OM-06 a OM-09 para no duplicar trabajo. La protección de pulsaciones de un formulario no garantiza la idempotencia de un comando externo.
+
+- Aceptación: documentar en una revisión acotada la ruta real y la evidencia de sus pruebas sin SwiftUI/ViewModel; distinguir lo reutilizable, los límites confirmados y las hipótesis pendientes. Registrar brechas concretas en fichas existentes o nuevas según operacion.md, con criterio comprobable. No construir App Intents, integrar voz, reemplazar modelos ni modificar el esquema.
+- Dennis: revisar el diagnóstico y decidir si priorizar alguna brecha. Sin prueba adicional de iPhone para una auditoría documental.
+
+## OM-15 | P2 | LISTA | OM-14,OM-22 | Cerrar y extraer la plantilla
 
 Dennis revisa tiempo real de revisión, tareas reabiertas y bloqueos. Ensayar el selector y el informe en una carpeta temporal con una ficha de otra Pocket Tool.
 - Aceptación: documentar los ajustes necesarios y comprobar que la plantilla no arrastra nombres, credenciales ni datos de OMONI.
