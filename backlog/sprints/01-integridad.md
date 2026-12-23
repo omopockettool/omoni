@@ -24,15 +24,17 @@ Reutilizar Logger con el subsistema Omoni y categorías de alta y persistencia. 
 - Aceptación: emitir éxito solo después de guardar. Con el fallo inyectado de OM-02 comprobar rollback sin éxito y un único éxito al reintentar. No registrar conceptos, importes, identificadores, datos de pago ni errores sin filtrar. Mantener intactos el flujo y el esquema.
 - Xcode: documentar cómo abrir la consola, filtrar por categoría y compartir una traza de prueba. Verificar un alta simple y una lista vacía con datos ficticios.
 
-## OM-03 | P0 | REVISION | OM-16 | Impedir referencias de otro grupo
+## OM-03 | P0 | HECHA | OM-16 | Impedir referencias de otro grupo
 
-[Cambios de codex/OM-03](https://github.com/omopockettool/omoni/compare/develop...codex/OM-03) sobre `969c971`. En ambas altas, una referencia de otro grupo se rechaza antes de insertar con `RepositoryError.notFound`. Sin grupo de destino solo se admiten referencias omitidas o sin grupo. Cinco pruebas nuevas comprueban las relaciones y la ausencia de residuos desde otro contexto. Selector y pruebas del tablero correctos. Pendiente de CI, revisión y validación de Dennis en iPhone.
+Integrada por Dennis en develop mediante [PR #47](https://github.com/omopockettool/omoni/pull/47) ([672e59b](https://github.com/omopockettool/omoni/commit/672e59b3eeb513ab23888a3f63be6b5337fab6d1)). [CI](https://github.com/omopockettool/omoni/actions/runs/50996847935) correcta con 86 pruebas. Sin grupo de destino solo se admiten referencias omitidas o sin grupo. Sin constancia de prueba física ni de revisión automática en esa PR.
 
 Revisar DefaultItemListRepository y CreateRepositoryIntegrityTests. Validar en las dos rutas de alta que categoría y método seleccionados pertenecen al grupo indicado. Mantener las relaciones opcionales admitidas y documentar el caso de grupo ausente.
 - Aceptación: con grupos A y B, rechazar por separado categoría B y método B para A sin residuos. Aceptar referencias válidas y opcionales. No modificar backups.
 - iPhone: cambiar de grupo durante el alta y comprobar que las opciones y el registro final pertenecen al destino.
 
-## OM-04 | P1 | LISTA | OM-03 | Evitar el doble envío del formulario
+## OM-04 | P1 | REVISION | OM-03 | Evitar el doble envío del formulario
+
+[Cambios de codex/OM-04](https://github.com/omopockettool/omoni/compare/develop...codex/OM-04) sobre `9e0fd98`. Cada formulario admite un envío en curso, permite reintentar tras un fallo y queda bloqueado tras el éxito hasta el cierre. Cuatro pruebas con SwiftData cubren pulsaciones solapadas, lista vacía, reintento y compra idéntica en otro formulario. Selector y pruebas del tablero correctos. Pendiente de CI, revisión y prueba en iPhone.
 
 Revisar los disparadores de AddItemListView y el estado de AddItemListViewModel. Serializar el envío antes del primer await y liberar el bloqueo también al fallar. No deduplicar por importe o descripción.
 - Aceptación: dos envíos solapados solo producen un alta. Se puede reintentar tras un error y registrar dos compras iguales deliberadamente. Cubrir la regla fuera de la vista.
