@@ -19,6 +19,8 @@ final class AddItemListViewModel {
     var availableGroups: [SDGroup] = []
     var selectedGroup: SDGroup?
     var isLoading = false
+    private let submission = ItemListSubmission()
+    var isSaveLocked: Bool { submission.isLocked }
     var errorMessage: String?
     var showError = false
     var toast: ToastMessage?
@@ -463,13 +465,28 @@ final class AddItemListViewModel {
         isLoading = false
     }
 
-    func createItemList(
-        description: String,
-        date: Date,
-        categoryId: UUID?,
+    func submit(
         groupId: UUID,
-        paymentMethodId: UUID?
-    ) async -> SDItemList? {
+        onCreated: @escaping (SDItemList) -> Void,
+        onUpdated: ((SDItemList) -> Void)?
+    ) {
+        guard !isSaveLocked else { return }
+        guard canSave else {
+            showValidationToast()
+            return
+        }
+        submission.start(
+            save: { [self] in
+                if isEditMode {
+                    return await updateItemList(groupId: groupId)
+                }
+                return await createItemList(groupId: groupId)
+            },
+            onSaved: isEditMode ? onUpdated : onCreated
+        )
+    }
+
+    private func createItemList(groupId: UUID) async -> SDItemList? {
         isLoading = true
         errorMessage = nil
         showError = false
@@ -477,8 +494,8 @@ final class AddItemListViewModel {
         do {
             let trimmedDescription = resolvedDescriptionForSave()
             let references = ItemListReferences(
-                categoryId: categoryId,
-                paymentMethodId: paymentMethodId,
+                categoryId: selectedCategory?.id,
+                paymentMethodId: selectedPaymentMethod?.id,
                 groupId: groupId
             )
             let itemList: SDItemList
@@ -513,7 +530,7 @@ final class AddItemListViewModel {
         }
     }
 
-    func updateItemList(groupId: UUID) async -> SDItemList? {
+    private func updateItemList(groupId: UUID) async -> SDItemList? {
         guard let toEdit = itemListToEdit else { return nil }
         isLoading = true
         errorMessage = nil

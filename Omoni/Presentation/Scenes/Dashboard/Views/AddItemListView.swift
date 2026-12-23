@@ -226,12 +226,12 @@ struct AddItemListView: View {
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                PrimaryToolbarCheckButton(isDisabled: shouldMutePrimaryAction) {
-                    if viewModel.canSave {
-                        Task { await saveItemList() }
-                    } else {
-                        viewModel.showValidationToast()
-                    }
+                PrimaryToolbarCheckButton(isDisabled: shouldMutePrimaryAction || viewModel.isSaveLocked) {
+                    viewModel.submit(
+                        groupId: activeGroup.id,
+                        onCreated: onItemListCreated,
+                        onUpdated: onItemListUpdated
+                    )
                 }
             }
         }
@@ -502,26 +502,6 @@ struct AddItemListView: View {
     private func dismissKeyboardForScrollIfNeeded() {
         guard focusedField != nil else { return }
         focusedField = nil
-    }
-
-    private func saveItemList() async {
-        let finalDescription = viewModel.resolvedDescriptionForSave()
-
-        if viewModel.isEditMode {
-            if let updated = await viewModel.updateItemList(groupId: activeGroup.id) {
-                onItemListUpdated?(updated)
-            }
-        } else {
-            if let created = await viewModel.createItemList(
-                description: finalDescription,
-                date: viewModel.date,
-                categoryId: viewModel.selectedCategory?.id,
-                groupId: activeGroup.id,
-                paymentMethodId: viewModel.selectedPaymentMethod?.id
-            ) {
-                onItemListCreated(created)
-            }
-        }
     }
 }
 

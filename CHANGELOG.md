@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Prevent repeated taps on Save from submitting an expense or list twice. A failed save can be retried, and a new form still accepts an identical purchase. (OM-04)
 - Save a single expense and its list atomically, without leaving partial records on failure; preserve intentionally empty lists. ([OM-02, PR #40](https://github.com/omopockettool/omoni/pull/40))
 - Reject categories and payment methods from another group when creating an expense or list, while preserving optional references. ([OM-03, PR #47](https://github.com/omopockettool/omoni/pull/47))
 
