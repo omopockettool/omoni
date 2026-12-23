@@ -7,8 +7,9 @@ read this .md then let me know if you are ready for new development!
 ## 📚 Required Reading Before Coding
 
 1. Read this file first: `docs/START_HERE.md`
-2. Then read: `docs/swiftui_data_flow_guide.md`
-3. If you are changing persisted SwiftData models or adding storage fields, read: `docs/SWIFTDATA_MIGRATION_GUIDE.md`
+2. Then read: [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) — current boundaries, review criteria and future entry points.
+3. Read `docs/swiftui_data_flow_guide.md` before SwiftUI work.
+4. If you are changing persisted SwiftData models or adding storage fields, read: `docs/SWIFTDATA_MIGRATION_GUIDE.md`
 
 > `swiftui_data_flow_guide.md` is part of the project entry point now. Read it before touching SwiftUI code so you align with the app's current mental model for `@Observable`, `@State` lifetime, `.task`, view identity, rendering, and performance-sensitive data flow decisions.
 
@@ -67,7 +68,7 @@ Models  Models    Models      Models       (single source of truth)
 | **Domain** (UseCases, Protocols) | Pure Swift, Foundation, SD* types | SwiftData @Model directly, SwiftUI, Data layer |
 | **Data** (Repositories) | ModelContext, SD* models, Domain protocols | Presentation layer |
 
-- **Views render; ViewModels decide.** Keep derived UI state, display-state mapping, and business/presentation rules out of SwiftUI views. If a view needs conditions like "neutral vs paid vs partial", compute that in the ViewModel (or a dedicated presentation mapper) and pass the result in.
+- **Views render; ViewModels decide.** Keep derived UI state and display-state mapping in presentation coordinators or ViewModels, and business rules in use cases. Keep these decisions out of SwiftUI views. If a view needs conditions like "neutral vs paid vs partial", compute that in the ViewModel (or a dedicated presentation mapper) and pass the result in.
 - **NO logic in Views.** Views must not fetch, orchestrate, repair, bootstrap, or "complete" state after presentation. If the screen needs data, fallback loading, selection recovery, async coordination, or flow decisions, that belongs in the ViewModel or below.
 - **No quick fixes.** We are building a premium product, not patching demos. Do not solve issues with local hacks, view-side band-aids, duplicated loading paths, or special-case glue code. Prefer the robust architectural fix at the correct layer.
 
